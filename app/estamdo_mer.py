@@ -97,11 +97,19 @@ class bot():
         # self.driver.save_screenshot('./screenshot.png')
 
         print('ingresando pws')
-        password_field = self.wait.until(EC.presence_of_element_located((By.XPATH, '//*[@id="j_idt29"]/div/div/fieldset/div[3]/input')))
-        # self.driver.save_screenshot('./screenshot.png')
+        password_field = self.wait.until(EC.visibility_of_element_located((
+            By.XPATH,
+            "//div[@id='pnlLogin_content']//input[@type='password' and @placeholder='Contraseña']"
+        )))
         password_field.clear()
         password_field.send_keys(self.pswMER)
-        # self.driver.save_screenshot('./screenshot.png')
+
+        # print('ingresando pws')
+        # password_field = self.wait.until(EC.presence_of_element_located((By.XPATH, '//*[@id="j_idt29"]/div/div/fieldset/div[3]/input')))
+        # # self.driver.save_screenshot('./screenshot.png')
+        # password_field.clear()
+        # password_field.send_keys(self.pswMER)
+        # # self.driver.save_screenshot('./screenshot.png')
 
         print('loguear')
         self.driver.find_element(by=By.XPATH, value='//*[@id="j_idt29"]/div/div/fieldset/div[5]/div/div').click()
