@@ -111,8 +111,15 @@ class bot():
         # password_field.send_keys(self.pswMER)
         # # self.driver.save_screenshot('./screenshot.png')
 
+
         print('loguear')
-        self.driver.find_element(by=By.XPATH, value='//*[@id="j_idt29"]/div/div/fieldset/div[5]/div/div').click()
+        self.driver.find_element(
+            By.XPATH,
+            "//div[@id='pnlLogin_content']//input[@type='submit' and @value='Ingresar']"
+        ).click()
+
+        print('loguear')
+        # self.driver.find_element(by=By.XPATH, value='//*[@id="j_idt29"]/div/div/fieldset/div[5]/div/div').click()
         # self.driver.save_screenshot('./screenshot.png')
 
         # Intenta encontrar el elemento 'messagesPop'
