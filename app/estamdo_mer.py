@@ -23,7 +23,7 @@ class bot():
         self.userMER = os.getenv('USER') 
         self.pswMER = os.getenv('PSW')
 
-    def obtener_credencial(bot=None, crm_url=None):
+    def obtener_credencial(self, bot=None, crm_url=None):
         bot = bot or os.getenv("BOT_NOMBRE")
         crm_url = (crm_url or os.getenv("CRM_URL", "http://172.20.100.51:443")).rstrip("/")
         r = requests.get(f"{crm_url}/api/bot/credenciales/{quote(bot, safe='')}", timeout=15)
@@ -32,9 +32,6 @@ class bot():
         r.raise_for_status()
         d = r.json()
         return d["usuario"], d["password"]
-
-
-
 
     def get_chrome_options(self):
         options = ChromeOptions()
@@ -345,12 +342,17 @@ class bot():
 if __name__ == '__main__':
 
     while True:
+        b = bot()
         try:
-            b = bot()
             b.create_browser()
             b.login_wf()
-        except Exception as e :
+        except Exception as e:
             print('error: ', e)
-            if 'Windows' in platform():
+        finally:
+            try:
                 b.close_all()
-            
+            except Exception:
+                pass
+        time.sleep(10)
+        
+             
