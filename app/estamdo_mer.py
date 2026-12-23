@@ -11,6 +11,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.support.ui import Select
 from datetime import date
+import requests
+from urllib.parse import quote
 
 load_dotenv()
 BASEDIR = Path('.').absolute()
@@ -20,6 +22,19 @@ class bot():
     def __init__(self):
         self.userMER = os.getenv('USER') 
         self.pswMER = os.getenv('PSW')
+
+    def obtener_credencial(bot=None, crm_url=None):
+        bot = bot or os.getenv("BOT_NOMBRE")
+        crm_url = (crm_url or os.getenv("CRM_URL", "http://172.20.100.51:443")).rstrip("/")
+        r = requests.get(f"{crm_url}/api/bot/credenciales/{quote(bot, safe='')}", timeout=15)
+        if r.status_code == 404:
+            raise Exception(f"El bot '{bot}' no esta registrado en el CRM")
+        r.raise_for_status()
+        d = r.json()
+        return d["usuario"], d["password"]
+
+
+
 
     def get_chrome_options(self):
         options = ChromeOptions()
@@ -83,6 +98,8 @@ class bot():
         self.wait = WebDriverWait(self.driver, 1)
         print('buscando inputs')
 
+        userMER, pswMER = self.obtener_credencial("MER")
+
         try:
             print('ingresando usuario')
             user_field = WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.ID, 'usuario')))
@@ -93,7 +110,7 @@ class bot():
         print('ingresando usuario')
         # self.driver.save_screenshot('./screenshot.png')
         user_field.clear()
-        user_field.send_keys(self.userMER)
+        user_field.send_keys(userMER)
         # self.driver.save_screenshot('./screenshot.png')
 
         print('ingresando pws')
@@ -102,7 +119,7 @@ class bot():
             "//div[@id='pnlLogin_content']//input[@type='password' and @placeholder='Contraseña']"
         )))
         password_field.clear()
-        password_field.send_keys(self.pswMER)
+        password_field.send_keys(pswMER)
 
         # print('ingresando pws')
         # password_field = self.wait.until(EC.presence_of_element_located((By.XPATH, '//*[@id="j_idt29"]/div/div/fieldset/div[3]/input')))
